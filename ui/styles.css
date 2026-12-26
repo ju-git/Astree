@@ -1,0 +1,561 @@
+/* Palette claire ; la palette sombre est à la fin du fichier. */
+:root {
+  color-scheme: light;
+  --fond: #f3f4f6;
+  /* Texte posé directement sur le fond : adapté à sa clarté (voir apparence.js). */
+  --texte-fond: #1f2937;
+  --surface: #ffffff;
+  --champ: #ffffff;
+  --survol: #eef0f3;
+  --texte: #1f2937;
+  --discret: #6b7280;
+  --estompe: #9ca3af;
+  --bord: #d9dce1;
+  --accent: #2563eb;
+  --accent-doux: #dbeafe;
+  --accent-texte: #1e40af;
+  --danger: #b91c1c;
+  --occupe: #fde68a;
+  --occupe-survol: #fcd34d;
+  --occupe-doux: #fffbeb;
+  --occupe-bord: #fcd34d;
+  --etiquette: #f3f4f6;
+  --annonce: #111827;
+  /* Voiles posés sous les boutons quand le bandeau porte une image. */
+  --voile: rgb(255 255 255 / 78%);
+  --voile-survol: rgb(255 255 255 / 92%);
+  --voile-actif: rgb(219 234 254 / 92%);
+  --icones: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--fond);
+  color: var(--texte-fond);
+  font: 14px/1.4 "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+h2 { margin: 0; font-size: 16px; font-weight: 600; }
+h3 { margin: 16px 0 4px; font-size: 14px; }
+
+button, input, select { font: inherit; color: inherit; }
+
+button {
+  cursor: pointer;
+  padding: 6px 14px;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--texte);
+}
+button:hover:not(:disabled) { background: var(--survol); }
+button:disabled { cursor: default; opacity: .4; }
+button.principal { background: #2563eb; border-color: #2563eb; color: #fff; }
+button.principal:hover { background: #1d4ed8; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover { background: #991b1b; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.icone { font-family: var(--icones); font-style: normal; }
+
+/* ---------- Bandeau ---------- */
+
+.bandeau {
+  position: relative;
+  flex: none;
+  height: 102px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bord);
+}
+/* Image choisie dans « Personnaliser », sous les boutons. */
+.bandeau::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--image-bandeau, none) center / cover no-repeat;
+  opacity: var(--opacite-bandeau, 0);
+}
+.bandeau nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  overflow-x: auto;
+}
+.outil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 108px;
+  height: 84px;
+  padding: 6px 8px;
+  border-color: transparent;
+}
+.outil .icone { font-size: 33px; line-height: 1; }
+.outil .libelle { font-size: 14px; }
+.outil.actif { background: var(--accent-doux); color: var(--accent-texte); }
+.outil.actif:hover:not(:disabled) { background: var(--accent-doux); }
+/* Sur une image, un voile garde les boutons lisibles. */
+.image-bandeau .outil { background: var(--voile); }
+.image-bandeau .outil:hover:not(:disabled) { background: var(--voile-survol); }
+.image-bandeau .outil.actif,
+.image-bandeau .outil.actif:hover:not(:disabled) { background: var(--voile-actif); }
+
+/* ---------- Disposition ---------- */
+
+.corps {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: clamp(260px, 22vw, 340px) minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+}
+
+#colonne { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+#principal { display: flex; min-height: 0; min-width: 0; }
+.vue { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+.carte {
+  background: var(--surface);
+  color: var(--texte);
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+}
+
+.entete { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+.entete h2 { flex: 1; }
+
+.rond {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex: none;
+  border-radius: 50%;
+  font-family: var(--icones);
+  font-size: 13px;
+}
+
+.discret { color: var(--discret); }
+.vide { color: var(--discret); text-align: center; padding: 8px 16px; }
+.pastille { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+
+/* ---------- Liste des personnes ---------- */
+
+.personnes { flex: 1; display: flex; flex-direction: column; min-height: 130px; }
+.recherche { display: flex; align-items: center; gap: 6px; padding: 0 12px 8px; }
+.recherche input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  background: var(--champ);
+}
+#liste-personnes { list-style: none; margin: 0; padding: 0 6px 6px; overflow-y: auto; }
+#liste-personnes button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border-color: transparent;
+  padding: 5px 8px;
+}
+#liste-personnes button.actif { background: var(--accent-doux); }
+#liste-personnes .identite { min-width: 0; }
+#liste-personnes .identite > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#liste-personnes .discret { font-size: 12px; }
+
+/* ---------- Petit calendrier ---------- */
+
+#mini-calendrier { flex: none; padding: 6px 8px 8px; }
+.navigation { display: flex; align-items: center; gap: 4px; }
+.navigation .titre { flex: 1; text-align: center; font-weight: 600; text-transform: capitalize; }
+.navigation .fleche {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-family: var(--icones);
+  font-size: 11px;
+  border-color: transparent;
+}
+
+.mois-mini {
+  display: grid;
+  grid-template-columns: 2.2em repeat(7, 1fr);
+  gap: 2px;
+  margin-top: 4px;
+  text-align: center;
+  font-size: 12px;
+}
+.mois-mini .nom-jour { color: var(--discret); font-weight: 600; }
+.semaine { color: var(--discret); font-size: 11px; align-self: center; text-align: center; }
+.mois-mini button { padding: 0; height: 26px; border-color: transparent; }
+.mois-mini button.hors-mois { color: var(--estompe); }
+.mois-mini button.occupe { background: var(--occupe); font-weight: 700; }
+.mois-mini button.occupe:hover { background: var(--occupe-survol); }
+.mois-mini button.aujourdhui { border: 2px solid var(--accent); }
+
+/* ---------- Grand calendrier ---------- */
+
+#vue-calendrier { padding: 8px; gap: 8px; }
+#vue-calendrier .navigation { flex-wrap: wrap; }
+#vue-calendrier .navigation .titre { text-align: left; font-size: 18px; padding-left: 6px; text-transform: none; }
+#vue-calendrier .navigation .titre::first-letter { text-transform: uppercase; }
+.bascule { display: flex; }
+.bascule button { border-radius: 0; }
+.bascule button:first-child { border-radius: 6px 0 0 6px; }
+.bascule button:last-child { border-radius: 0 6px 6px 0; }
+.bascule button + button { border-left: 0; }
+.bascule button.actif { background: var(--accent-doux); color: var(--accent-texte); }
+
+.mois {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 2.4em repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  min-height: 0;
+}
+.mois .nom-jour { text-align: center; color: var(--discret); font-weight: 600; }
+
+.case {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 3px 4px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+}
+.case .numero { font-weight: 600; font-size: 12px; }
+.case.hors-mois .numero { color: var(--estompe); }
+.case.occupe { background: var(--occupe-doux); border-color: var(--occupe-bord); }
+.case.aujourdhui { border: 2px solid var(--accent); }
+
+.etiquette {
+  flex: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  padding: 0 5px;
+  border-left: 4px solid var(--discret);
+  border-radius: 3px;
+  background: var(--etiquette);
+}
+
+.semaine-vue {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.semaine-vue .case { gap: 5px; overflow-y: auto; padding: 6px; }
+.semaine-vue .numero { display: block; }
+.semaine-vue .numero::first-letter { text-transform: uppercase; }
+.semaine-vue .etiquette { white-space: normal; padding: 3px 6px; overflow-wrap: anywhere; }
+
+/* ---------- Fiche ---------- */
+
+#vue-fiche { overflow: hidden; }
+.fiche-entete { border-bottom: 1px solid var(--bord); flex-wrap: wrap; }
+.fiche-entete h2 { flex: none; }
+#fiche-details { user-select: text; }
+.fiche-entete .etat { margin-left: auto; font-size: 12px; }
+.zone-editeur { flex: 1; min-height: 0; user-select: text; }
+.zone-editeur .vditor { border: 0; height: 100%; }
+/* Le bouton « Copier » de Vditor repose sur un script en ligne, que la politique
+   de sécurité bloque : mieux vaut ne pas montrer un bouton sans effet. */
+.vditor-copy { display: none !important; }
+/* L'image reste en place pendant que le texte défile. Elle n'est pas imprimée. */
+.zone-editeur .vditor-content::before,
+.apercu-fiche::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--image-fiche, none) center / cover no-repeat;
+  opacity: var(--opacite-fiche, 0);
+  pointer-events: none;
+}
+.image-fiche .zone-editeur .vditor-wysiwyg pre.vditor-reset,
+.image-fiche .zone-editeur .vditor-wysiwyg pre.vditor-reset:focus { background-color: transparent; }
+
+/* ---------- Réglages ---------- */
+
+.reglages { padding: 20px; gap: 18px; justify-content: flex-start; overflow-y: auto; }
+.reglages > * { flex: none; }
+.reglage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.reglage input[type="number"] {
+  width: 7em;
+  padding: 6px 8px;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  background: var(--champ);
+}
+.reglage-image { display: flex; flex-direction: column; gap: 10px; }
+.reglage-image h3 { margin: 0; }
+.reglage-image input[type="range"] { width: min(280px, 100%); }
+.reglage-image output { min-width: 4em; }
+.apercu-fiche {
+  position: relative;
+  width: min(420px, 100%);
+  min-height: 150px;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.apercu-fiche > div { position: relative; padding: 16px; }
+input[type="color"] {
+  width: 56px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.accueil { align-items: center; justify-content: center; text-align: center; padding: 20px; }
+
+/* ---------- Menu contextuel et boîtes de dialogue ---------- */
+
+.menu {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+.menu button { text-align: left; border-color: transparent; }
+.menu .icone { margin-right: 8px; }
+
+dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 20px;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--texte);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+}
+dialog.large { width: min(620px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgb(0 0 0 / 35%); }
+dialog form { display: flex; flex-direction: column; gap: 10px; }
+dialog label { display: flex; flex-direction: column; gap: 3px; }
+dialog input:not([type="radio"], [type="color"]), dialog select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  background: var(--champ);
+}
+.choix { display: flex; gap: 18px; margin: 0; padding: 0; border: 0; }
+.choix legend { padding: 0; margin-bottom: 3px; }
+.choix label { flex-direction: row; align-items: center; gap: 6px; }
+.ligne { display: flex; flex-wrap: wrap; gap: 10px; }
+.ligne label { flex: 1 1 100px; }
+.erreur { margin: 0; color: var(--danger); }
+.erreur:empty { display: none; }
+.boutons { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+dialog form .boutons { margin-top: 6px; }
+.texte { user-select: text; }
+/* En haut à droite des crédits, le texte passant à côté. */
+.oiseau {
+  float: right;
+  width: 112px;
+  height: 112px;
+  margin: 0 0 8px 16px;
+  /* Cartouche blanc comme celui de l'icône ; la marge évite de rogner les ailes. */
+  padding: 8px;
+  border-radius: 22px;
+  background: #fff;
+}
+#message-texte { white-space: pre-line; }
+
+.evenements-jour { list-style: none; margin: 12px 0 0; padding: 0; }
+.evenements-jour li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 8px 10px;
+  border-left: 4px solid var(--discret);
+  margin-bottom: 6px;
+}
+.evenements-jour .description { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.evenements-jour .description > span { display: block; }
+
+#annonce {
+  position: fixed;
+  z-index: 200;
+  right: 16px;
+  bottom: 16px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--annonce);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Fenêtre basse ---------- */
+
+@media (max-height: 700px) {
+  .bandeau { height: 67px; }
+  .outil { flex-direction: row; min-width: 0; height: 50px; gap: 8px; padding: 6px 12px; }
+  .outil .icone { font-size: 26px; }
+  .mois-mini button { height: 21px; }
+}
+
+/* ---------- Fenêtre étroite : la colonne s'ouvre par-dessus ---------- */
+
+@media (max-width: 1100px) {
+  .semaine-vue { grid-template-columns: 1fr; align-content: start; }
+  .semaine-vue .case { overflow: visible; }
+  .mois .etiquette { font-size: 11px; padding: 0 2px; }
+}
+
+@media (max-width: 760px) {
+  .bandeau { height: 73px; }
+  .outil { min-width: 0; flex: 1; height: 56px; }
+  .outil .libelle { display: none; }
+  .corps { grid-template-columns: minmax(0, 1fr); }
+  #colonne {
+    display: none;
+    position: absolute;
+    z-index: 50;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(320px, 90vw);
+    padding: 10px;
+    background: var(--fond);
+    box-shadow: 8px 0 24px rgb(0 0 0 / 20%);
+    overflow-y: auto;
+  }
+  #colonne.ouverte { display: flex; }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .bandeau { height: 67px; }
+  .outil { height: 50px; }
+}
+
+/* ---------- Mode sombre ---------- */
+
+/* « screen » : le PDF, lui, reste toujours sur fond blanc. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --fond: #0f141b;
+    --texte-fond: #e5e7eb;
+    --surface: #1a212b;
+    --champ: #121821;
+    --survol: #263040;
+    --texte: #e5e7eb;
+    --discret: #9aa5b5;
+    --estompe: #5c6677;
+    --bord: #313b4a;
+    --accent: #60a5fa;
+    --accent-doux: #1f3a5f;
+    --accent-texte: #bfdbfe;
+    --danger: #f87171;
+    --occupe: #6d5314;
+    --occupe-survol: #87671a;
+    --occupe-doux: #2d2819;
+    --occupe-bord: #80641d;
+    --etiquette: #29323f;
+    --annonce: #374151;
+    --voile: rgb(26 33 43 / 78%);
+    --voile-survol: rgb(38 48 64 / 92%);
+    --voile-actif: rgb(31 58 95 / 92%);
+  }
+
+  /* Les couleurs des personnes restent visibles, même très foncées. */
+  .pastille { box-shadow: 0 0 0 1px rgb(255 255 255 / 40%); }
+  dialog::backdrop { background: rgb(0 0 0 / 60%); }
+
+  /* L'éditeur reprend la palette ci-dessus. `:root` donne à ces règles le pas
+     sur celles de Vditor, quel que soit l'ordre de chargement. */
+  :root .vditor {
+    --border-color: var(--bord);
+    --second-color: rgb(154 165 181 / 45%);
+    --panel-background-color: var(--surface);
+    --panel-shadow: 0 2px 10px rgb(0 0 0 / 60%);
+    --toolbar-background-color: #151c25;
+    --toolbar-icon-color: #aab4c3;
+    --toolbar-icon-hover-color: var(--accent);
+    --textarea-background-color: var(--surface);
+    --textarea-text-color: var(--texte);
+    --heading-border-color: var(--bord);
+    --blockquote-color: var(--discret);
+  }
+  :root .vditor-reset {
+    color: var(--texte);
+    --blockquote-border-color: #414c5e;
+    --blockquote-text-color: var(--discret);
+  }
+  :root .vditor-reset a { color: var(--accent); }
+  :root .vditor-reset h1,
+  :root .vditor-reset h2 { border-bottom-color: var(--bord); }
+  :root .vditor-reset hr { background-color: #414c5e; }
+  :root .vditor-reset table tr { background-color: transparent; border-top-color: #414c5e; }
+  :root .vditor-reset table tbody tr:nth-child(2n) { background-color: rgb(255 255 255 / 4%); }
+  :root .vditor-reset table td,
+  :root .vditor-reset table th { border-color: #414c5e; }
+  :root .vditor-reset code:not(.hljs):not(.highlight-chroma) {
+    color: var(--texte);
+    background-color: rgb(255 255 255 / 9%);
+  }
+  :root .vditor-reset kbd {
+    color: var(--texte);
+    background-color: var(--etiquette);
+    border-color: #414c5e;
+    box-shadow: none;
+  }
+}
+
+/* ---------- Impression (PDF) : la fiche seule ---------- */
+
+#impression { display: none; }
+
+@media print {
+  html, body { height: auto; overflow: visible; display: block; background: #fff; }
+  body > :not(#impression) { display: none !important; }
+  #impression { display: block; color: #000; }
+  #impression hr { height: 0; border: 0; border-top: 1px solid #9ca3af; background: none; }
+  #impression h1, #impression h2, #impression h3 { break-after: avoid; }
+  #impression tr { break-inside: avoid; }
+  #impression pre, #impression code { white-space: pre-wrap; }
+}

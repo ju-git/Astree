@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Astree</title>
+  <link rel="stylesheet" href="vendor/vditor/dist/index.css">
+  <link rel="stylesheet" id="vditorContentTheme" href="vendor/vditor/dist/css/content-theme/light.css">
+  <link rel="stylesheet" id="vditorHljsStyle" href="vendor/vditor/dist/js/highlight.js/styles/github.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Les icônes sont celles de la police système de Windows (Segoe). -->
+  <header class="bandeau">
+    <nav aria-label="Principal">
+      <button type="button" class="outil" id="btn-personnes" title="Personnes">
+        <span class="icone" aria-hidden="true">&#xE716;</span><span class="libelle">Personnes</span>
+      </button>
+      <button type="button" class="outil" id="btn-calendrier" title="Calendrier">
+        <span class="icone" aria-hidden="true">&#xE787;</span><span class="libelle">Calendrier</span>
+      </button>
+      <button type="button" class="outil" id="btn-pdf" title="Exporter en PDF" disabled>
+        <span class="icone" aria-hidden="true">&#xEA90;</span><span class="libelle">PDF</span>
+      </button>
+      <button type="button" class="outil" id="btn-export" title="Exporter toutes les données">
+        <span class="icone" aria-hidden="true">&#xEDE1;</span><span class="libelle">Export</span>
+      </button>
+      <button type="button" class="outil" id="btn-reglages" title="Personnaliser">
+        <span class="icone" aria-hidden="true">&#xE771;</span><span class="libelle">Personnaliser</span>
+      </button>
+      <button type="button" class="outil" id="btn-aide" title="Aide">
+        <span class="icone" aria-hidden="true">&#xE897;</span><span class="libelle">Aide</span>
+      </button>
+      <button type="button" class="outil" id="btn-credits" title="Crédits">
+        <span class="icone" aria-hidden="true">&#xE946;</span><span class="libelle">Crédits</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="corps">
+    <aside id="colonne">
+      <section class="carte personnes">
+        <div class="entete">
+          <h2>Personnes</h2>
+          <button type="button" class="rond" id="ouvrir-recherche" title="Rechercher" aria-label="Rechercher" aria-expanded="false">&#xE721;</button>
+          <button type="button" class="rond" id="ajouter-personne" title="Ajouter une personne" aria-label="Ajouter une personne">&#xE710;</button>
+        </div>
+        <div class="recherche" id="recherche" hidden>
+          <input type="text" id="champ-recherche" placeholder="Rechercher…" aria-label="Rechercher une personne" autocomplete="off" spellcheck="false">
+          <button type="button" class="rond" id="effacer-recherche" title="Supprimer le filtre" aria-label="Supprimer le filtre">&#xE711;</button>
+        </div>
+        <ul id="liste-personnes"></ul>
+        <p class="vide" id="aucune-personne" hidden>Aucune personne.<br>Utilisez « + » pour en ajouter une.</p>
+        <p class="vide" id="aucun-resultat" hidden>Aucune personne ne correspond.</p>
+      </section>
+      <section class="carte" id="mini-calendrier" aria-label="Calendrier"></section>
+    </aside>
+
+    <main id="principal">
+      <section id="vue-accueil" class="vue accueil">
+        <p>Choisissez une personne dans la liste pour ouvrir sa fiche.</p>
+      </section>
+
+      <section id="vue-fiche" class="vue carte" hidden>
+        <div class="entete fiche-entete">
+          <span class="pastille" id="fiche-pastille"></span>
+          <h2 id="fiche-nom"></h2>
+          <span class="discret" id="fiche-details"></span>
+          <span class="discret etat" id="fiche-etat" role="status"></span>
+        </div>
+        <div class="zone-editeur"><div id="editeur"></div></div>
+      </section>
+
+      <section id="vue-calendrier" class="vue carte" hidden></section>
+
+      <section id="vue-reglages" class="vue carte reglages" hidden>
+        <h2>Personnaliser</h2>
+        <div class="reglage">
+          <span id="libelle-mode">Mode sombre</span>
+          <div class="bascule" id="mode-sombre" role="group" aria-labelledby="libelle-mode">
+            <button type="button" data-mode="active">Activé</button>
+            <button type="button" data-mode="desactive">Désactivé</button>
+            <button type="button" data-mode="systeme">Système</button>
+          </div>
+        </div>
+        <div class="reglage">
+          <label for="couleur-fond" id="libelle-fond">Couleur de fond</label>
+          <input type="color" id="couleur-fond">
+          <button type="button" id="couleur-defaut">Couleur d'origine</button>
+        </div>
+
+        <div class="reglage">
+          <label for="jours-sauvegarde">Historique des sauvegardes (jours)</label>
+          <input type="number" id="jours-sauvegarde" min="1" max="3650" step="1">
+          <span class="discret">Appliqué au prochain lancement</span>
+        </div>
+
+        <div class="reglage-image" data-emplacement="bandeau">
+          <h3>Image du bandeau</h3>
+          <div class="reglage">
+            <button type="button" data-action="choisir">Choisir une image…</button>
+            <button type="button" data-action="retirer">Retirer</button>
+            <span class="discret">JPG, PNG ou BMP</span>
+          </div>
+          <div class="reglage">
+            <label for="opacite-bandeau">Opacité</label>
+            <input type="range" id="opacite-bandeau" min="0" max="100" step="1">
+            <output for="opacite-bandeau"></output>
+          </div>
+        </div>
+
+        <div class="reglage-image" data-emplacement="fiche">
+          <h3>Image de fond de la fiche personne</h3>
+          <div class="reglage">
+            <button type="button" data-action="choisir">Choisir une image…</button>
+            <button type="button" data-action="retirer">Retirer</button>
+            <span class="discret">JPG, PNG ou BMP</span>
+          </div>
+          <div class="reglage">
+            <label for="opacite-fiche">Opacité</label>
+            <input type="range" id="opacite-fiche" min="0" max="100" step="1">
+            <output for="opacite-fiche"></output>
+          </div>
+          <div class="apercu-fiche" aria-hidden="true">
+            <div>
+              <strong>Aperçu</strong>
+              <p>Le texte d'une fiche apparaît ainsi sur l'image de fond.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="menu-contextuel" class="menu" role="menu" hidden>
+    <button type="button" role="menuitem" id="menu-modifier"><span class="icone" aria-hidden="true">&#xE70F;</span> Modifier</button>
+    <button type="button" role="menuitem" id="menu-supprimer"><span class="icone" aria-hidden="true">&#xE74D;</span> Supprimer</button>
+  </div>
+
+  <dialog id="dlg-personne">
+    <form id="form-personne" novalidate>
+      <h2 id="personne-titre"></h2>
+      <label>Prénom *<input name="prenom" autocomplete="off" maxlength="100"></label>
+      <label>Nom<input name="nom" autocomplete="off" maxlength="100"></label>
+      <label>Âge *<input name="age" type="number" min="0" max="130" step="1" autocomplete="off"></label>
+      <label>Ville (lieu de séance) *<input name="ville" autocomplete="off" maxlength="100"></label>
+      <label>Téléphone<input name="telephone" type="tel" autocomplete="off" maxlength="40"></label>
+      <label>Couleur icône<input name="couleur_icone" type="color"></label>
+      <p class="erreur" role="alert"></p>
+      <div class="boutons">
+        <button type="button" data-fermer>Annuler</button>
+        <button type="submit" class="principal">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-evenement">
+    <form id="form-evenement" novalidate>
+      <h2 id="evenement-titre"></h2>
+      <fieldset class="choix">
+        <legend>Type</legend>
+        <label title="Un RDV est une activité quelconque"><input type="radio" name="genre" value="rdv"> Rendez-vous</label>
+        <label title="Une séance est un RDV avec une personne identifiée"><input type="radio" name="genre" value="seance"> Séance</label>
+      </fieldset>
+      <label data-genre="rdv">Titre *<input name="titre" autocomplete="off" maxlength="200"></label>
+      <label data-genre="seance">Personne *<select name="personne_id"></select></label>
+      <label data-genre="seance">Ville *<input name="ville" autocomplete="off" maxlength="100"></label>
+      <div class="ligne">
+        <label>Date *<input name="date" type="date" min="1900-01-01" max="2200-12-31"></label>
+        <label>Heure *<input name="heure" type="time"></label>
+        <label>Durée (min) *<input name="duree" type="number" min="1" max="1440" step="5"></label>
+      </div>
+      <p class="erreur" role="alert"></p>
+      <div class="boutons">
+        <button type="button" data-fermer>Annuler</button>
+        <button type="submit" class="principal">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-jour" class="large">
+    <h2 id="jour-titre"></h2>
+    <ul id="jour-evenements" class="evenements-jour"></ul>
+    <p class="vide" id="jour-vide">Aucun événement ce jour-là.</p>
+    <div class="boutons">
+      <button type="button" id="jour-ajouter"><span class="icone" aria-hidden="true">&#xE710;</span> Ajouter</button>
+      <button type="button" class="principal" data-fermer>Fermer</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-message">
+    <h2 id="message-titre"></h2>
+    <p id="message-texte"></p>
+    <div class="boutons">
+      <button type="button" id="message-annuler">Annuler</button>
+      <button type="button" class="principal" id="message-valider">OK</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-aide" class="large">
+    <h2>Aide</h2>
+    <div class="texte">
+      <h3>Personnes</h3>
+      <p>Le bouton « + » ajoute une personne. Un clic ouvre sa fiche ; un clic droit propose
+        « Modifier » et « Supprimer ». Une personne qui a des séances ou des informations dans sa
+        fiche ne peut pas être supprimée.</p>
+      <p>La loupe filtre la liste : la recherche porte sur le prénom, le nom, l'âge, la ville, le
+        téléphone et le texte de la fiche, sans tenir compte des majuscules ni des accents. Si vous
+        saisissez plusieurs mots, ils doivent tous être présents. La croix supprime le filtre.</p>
+      <h3>Calendrier</h3>
+      <p>Les jours surlignés comportent au moins un événement. Un clic sur un jour affiche ses
+        événements, que l'on peut y ajouter, modifier ou supprimer. Un rendez-vous est libre ; une
+        séance est liée à une personne. Une séance terminée ne peut plus être modifiée ni
+        supprimée. L'icône « Calendrier » affiche le grand calendrier, par mois ou par semaine.</p>
+      <h3>Fiche personne</h3>
+      <p>La fiche s'enregistre toute seule. Le jour d'une séance, son titre est ajouté à la fin de
+        la fiche lorsqu'on l'ouvre. Les images ne sont pas prises en charge.</p>
+      <h3>PDF</h3>
+      <p>Quand une fiche est affichée, l'icône « PDF » l'enregistre au format A4.</p>
+      <h3>Export</h3>
+      <p>L'icône « Export » enregistre dans un fichier .zip les fiches (.md), les personnes (.txt,
+        .vcf, .csv) et le calendrier (.txt, .ics).</p>
+      <h3>Personnaliser</h3>
+      <p>Mode sombre : activé, désactivé, ou « Système » pour suivre le réglage de Windows. La
+        couleur de fond se choisit séparément pour le mode clair et le mode sombre. Le PDF reste
+        toujours sur fond blanc.</p>
+      <p>Image du bandeau et image de fond de la fiche (JPG, PNG ou BMP, 50 Mo au
+        plus), chacune avec son opacité. L'image est copiée dans <code>DATA\images</code> ; votre
+        fichier d'origine n'est pas modifié. L'image de la fiche n'apparaît pas dans le PDF.</p>
+      <h3>Vos données</h3>
+      <p>Tout est dans le dossier <code>DATA</code>, à côté du programme. La base n'est pas
+        chiffrée. À chaque lancement, une copie est placée dans <code>DATA\sauvegardes</code> (elles
+        sont gardées 30 jours, durée réglable dans « Personnaliser »). Pour revenir à une copie : fermez Astree, puis remplacez
+        <code>DATA\astree.db</code> par la copie choisie, renommée <code>astree.db</code>.</p>
+    </div>
+    <div class="boutons"><button type="button" class="principal" data-fermer>Fermer</button></div>
+  </dialog>
+
+  <dialog id="dlg-credits" class="large">
+    <img class="oiseau" src="icon/oiseau-FOSS.png" alt="">
+    <h2>Crédits</h2>
+    <div class="texte">
+      <p><strong>Astree</strong> <span id="credits-version"></span><br>
+        © 2026 Julien AILHAUD</p>
+      <p>Astree est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes
+        de la licence publique générale GNU (GPL), version 3 ou toute version ultérieure. Il est
+        distribué sans aucune garantie. Le texte de la licence accompagne les sources (fichier
+        LICENSE) et se trouve sur https://www.gnu.org/licenses/.</p>
+      <h3>Composants utilisés</h3>
+      <ul>
+        <li>Tauri — MIT ou Apache 2.0</li>
+        <li>Vditor, © B3log — MIT</li>
+        <li>Lute, par 88250 — Mulan PSL v2</li>
+        <li>SQLite — domaine public</li>
+        <li>Microsoft Edge WebView2 — fourni avec Windows</li>
+      </ul>
+    </div>
+    <div class="boutons"><button type="button" class="principal" data-fermer>Fermer</button></div>
+  </dialog>
+
+  <div id="annonce" role="status" hidden></div>
+  <div id="impression" class="vditor-reset"></div>
+
+  <script id="vditorLuteScript" src="vendor/vditor/dist/js/lute/lute.min.js"></script>
+  <script id="vditorI18nScriptfr_FR" src="vendor/vditor/dist/js/i18n/fr_FR.js"></script>
+  <script id="vditorIconScript" src="vendor/vditor/dist/js/icons/ant.js"></script>
+  <script src="vendor/vditor/dist/index.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
