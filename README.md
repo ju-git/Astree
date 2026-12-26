@@ -1,10 +1,11 @@
 # Astree
 
-**Keep track of people, sessions and appointments, with one Markdown record per person.**
+**Note application for social workers. Keep track of people, sessions and appointments, with one Markdown record per person.**
 
-Astree is a desktop application for Windows x64, written in Rust 2024 with Tauri 2. It keeps a
-list of people, a calendar of appointments and sessions, and a WYSIWYG Markdown record for each
-person. Everything stays on your computer, next to the program. The user interface is in French.
+Astree is a desktop application for Windows, It keeps a list of people, a calendar of appointments and face to face sessions, and a note for each person.
+
+Everything stays on your computer, next to the program. The user interface is in French.
+
 
 ![Astree - Main window](Doc/screenshot01.png)
 
@@ -33,6 +34,8 @@ person. Everything stays on your computer, next to the program. The user interfa
   tools. Neither Node.js nor the Tauri CLI is needed.
 
 ## Build
+
+The app is written in Rust 2024 with Tauri 2.
 
 ```powershell
 cargo build --release
