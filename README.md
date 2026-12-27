@@ -1,6 +1,6 @@
 # Astree
 
-**Note application for social workers. Keep track of people, sessions and appointments, with one Markdown record per person.**
+**Note taking application for social workers. Keep track of people, sessions and appointments, with one text file (Markdown) per person.**
 
 Astree is a desktop application for Windows, It keeps a list of people, a calendar of appointments and face to face sessions, and a note for each person.
 
